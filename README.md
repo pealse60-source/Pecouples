@@ -8,6 +8,7 @@ Android-приложение для расписания и автобусов.
 - Jetpack Compose
 - Material 3
 - Room (KSP)
+- Jetpack Glance
 
 ## Сборка
 
@@ -42,3 +43,11 @@ APK также собирается автоматически в GitHub Actions
 - Выбор даты начала семестра через Material 3 `DatePicker`
 - Управление автобусами: добавление через `TimePicker` и удаление, хранение в Room
 - Единый тёмный дизайн со списком автобусов
+
+## Этап 4
+
+- Виджет рабочего стола на `Jetpack Glance` (`PecouplesWidget`)
+- `GlanceAppWidgetReceiver` и конфигурация `pecouples_widget_info.xml`
+- Тёмный дизайн в стиле Apple Notes со скруглёнными углами
+- Заголовок «Pecouples», тестовое расписание на сегодня и следующий автобус
+- Нажатие на виджет открывает приложение

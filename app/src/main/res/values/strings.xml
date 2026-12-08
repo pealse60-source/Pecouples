@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Pecouples</string>
+    <string name="widget_label">Pecouples</string>
+    <string name="widget_description">Расписание на сегодня и следующий автобус</string>
 </resources>
