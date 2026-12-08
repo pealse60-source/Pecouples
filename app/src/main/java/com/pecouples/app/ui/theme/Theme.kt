@@ -1,39 +1,41 @@
 package com.pecouples.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val Purple80 = Color(0xFFD0BCFF)
-private val PurpleGrey80 = Color(0xFFCCC2DC)
-private val Pink80 = Color(0xFFEFB8C8)
-
-private val Purple40 = Color(0xFF6650A4)
-private val PurpleGrey40 = Color(0xFF625B71)
-private val Pink40 = Color(0xFF7D5260)
-
 private val DarkColors = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = NotesBlue,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF0B2A4A),
+    onPrimaryContainer = Color(0xFFD6E9FF),
+    secondary = NotesYellow,
+    onSecondary = Color.Black,
+    secondaryContainer = Color(0xFF3A3320),
+    onSecondaryContainer = NotesYellow,
+    background = NotesBackground,
+    onBackground = NotesTextPrimary,
+    surface = NotesSurface,
+    onSurface = NotesTextPrimary,
+    surfaceVariant = NotesSurfaceElevated,
+    onSurfaceVariant = NotesTextSecondary,
+    surfaceContainer = NotesSurface,
+    surfaceContainerHigh = NotesSurfaceElevated,
+    surfaceContainerHighest = NotesSurfaceHigh,
+    outline = NotesOutline,
+    outlineVariant = NotesSurfaceElevated
 )
 
-private val LightColors = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-)
-
+/**
+ * The app intentionally uses a permanent dark theme, matching the
+ * minimalist Apple Notes look.
+ */
 @Composable
-fun PecouplesTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) {
+fun PecouplesTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = DarkColors,
+        typography = PecouplesTypography,
         content = content
     )
 }

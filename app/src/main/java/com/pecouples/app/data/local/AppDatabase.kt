@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.pecouples.app.data.local.dao.BusDao
 import com.pecouples.app.data.local.dao.SubjectDao
 import com.pecouples.app.data.local.entity.Bus
@@ -11,7 +13,7 @@ import com.pecouples.app.data.local.entity.Subject
 
 @Database(
     entities = [Subject::class, Bus::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -22,6 +24,19 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         private const val DATABASE_NAME = "pecouples.db"
+
+        /**
+         * Adds the day of the week to subjects. Existing rows are treated as
+         * Monday lessons, which is a safe default because the schedule was
+         * not editable before this version.
+         */
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE subjects ADD COLUMN dayOfWeek INTEGER NOT NULL DEFAULT 1"
+                )
+            }
+        }
 
         @Volatile
         private var instance: AppDatabase? = null
@@ -36,6 +51,8 @@ abstract class AppDatabase : RoomDatabase() {
                 context.applicationContext,
                 AppDatabase::class.java,
                 DATABASE_NAME
-            ).build()
+            )
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }
