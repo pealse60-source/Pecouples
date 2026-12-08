@@ -21,6 +21,9 @@ interface BusDao {
     @Query("SELECT * FROM buses WHERE id = :id")
     suspend fun getById(id: Long): Bus?
 
+    @Query("SELECT * FROM buses WHERE departureTime = :departureTime LIMIT 1")
+    suspend fun getByTime(departureTime: String): Bus?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(bus: Bus): Long
 

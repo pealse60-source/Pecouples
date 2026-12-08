@@ -46,10 +46,11 @@ class MainViewModel(
 
     val uiState: StateFlow<MainUiState> = combine(
         subjectDao.observeAll(),
-        settingsRepository.semesterStart,
+        settingsRepository.settings,
         timeTicker
-    ) { subjects, semesterStart, now ->
+    ) { subjects, settings, now ->
         val date = now.toLocalDate()
+        val semesterStart = settings.semesterStart
         val evenWeek = ScheduleLogic.isEvenWeek(semesterStart, date)
         val todaySubjects = ScheduleLogic.subjectsForDate(subjects, date, evenWeek)
         val currentSubject = todaySubjects.firstOrNull {
@@ -67,12 +68,8 @@ class MainViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        initialValue = MainUiState(semesterStart = settingsRepository.semesterStart.value)
+        initialValue = MainUiState(semesterStart = SettingsRepository.DEFAULT_SEMESTER_START)
     )
-
-    fun setSemesterStart(date: LocalDate) {
-        settingsRepository.setSemesterStart(date)
-    }
 
     companion object {
         private const val TICK_INTERVAL_MS = 30_000L

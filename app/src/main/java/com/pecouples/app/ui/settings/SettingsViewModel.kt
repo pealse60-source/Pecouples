@@ -1,0 +1,92 @@
+package com.pecouples.app.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.pecouples.app.PecouplesApp
+import com.pecouples.app.data.local.dao.BusDao
+import com.pecouples.app.data.local.entity.Bus
+import com.pecouples.app.data.settings.SettingsRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+data class SettingsUiState(
+    val semesterStart: LocalDate = SettingsRepository.DEFAULT_SEMESTER_START,
+    val walkingTimeMinutes: Int = SettingsRepository.DEFAULT_WALKING_TIME_MINUTES,
+    val buses: List<Bus> = emptyList(),
+    val isLoading: Boolean = true
+)
+
+class SettingsViewModel(
+    private val settingsRepository: SettingsRepository,
+    private val busDao: BusDao
+) : ViewModel() {
+
+    val uiState: StateFlow<SettingsUiState> = combine(
+        settingsRepository.settings,
+        busDao.observeAll()
+    ) { settings, buses ->
+        SettingsUiState(
+            semesterStart = settings.semesterStart,
+            walkingTimeMinutes = settings.walkingTimeMinutes,
+            buses = buses,
+            isLoading = false
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        initialValue = SettingsUiState()
+    )
+
+    fun setSemesterStart(date: LocalDate) {
+        viewModelScope.launch {
+            settingsRepository.setSemesterStart(date)
+        }
+    }
+
+    fun setWalkingTimeMinutes(minutes: Int) {
+        if (minutes < 0) return
+        viewModelScope.launch {
+            settingsRepository.setWalkingTimeMinutes(minutes)
+        }
+    }
+
+    fun addBus(hour: Int, minute: Int) {
+        viewModelScope.launch {
+            val departureTime = LocalTime.of(hour, minute).format(BusTimeFormatter)
+            if (busDao.getByTime(departureTime) == null) {
+                busDao.insert(Bus(departureTime = departureTime))
+            }
+        }
+    }
+
+    fun deleteBus(bus: Bus) {
+        viewModelScope.launch {
+            busDao.delete(bus)
+        }
+    }
+
+    companion object {
+        private const val STOP_TIMEOUT_MS = 5_000L
+        private val BusTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val application =
+                    this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PecouplesApp
+                SettingsViewModel(
+                    settingsRepository = application.settingsRepository,
+                    busDao = application.database.busDao()
+                )
+            }
+        }
+    }
+}
