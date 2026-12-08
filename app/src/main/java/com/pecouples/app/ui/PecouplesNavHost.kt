@@ -9,12 +9,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.pecouples.app.ui.main.MainScreen
 import com.pecouples.app.ui.main.MainViewModel
+import com.pecouples.app.ui.overrides.OverridesScreen
+import com.pecouples.app.ui.overrides.OverridesViewModel
 import com.pecouples.app.ui.settings.SettingsScreen
 import com.pecouples.app.ui.settings.SettingsViewModel
 
 private object Routes {
     const val Main = "main"
     const val Settings = "settings"
+    const val Overrides = "overrides"
 }
 
 @Composable
@@ -30,11 +33,29 @@ fun PecouplesNavHost() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             MainScreen(
                 state = uiState,
+                onOpenOverrides = {
+                    navController.navigate(Routes.Overrides) {
+                        launchSingleTop = true
+                    }
+                },
                 onOpenSettings = {
                     navController.navigate(Routes.Settings) {
                         launchSingleTop = true
                     }
                 }
+            )
+        }
+
+        composable(Routes.Overrides) {
+            val viewModel: OverridesViewModel = viewModel(factory = OverridesViewModel.Factory)
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            OverridesScreen(
+                state = uiState,
+                onBack = { navController.popBackStack() },
+                onDateChange = viewModel::setDate,
+                onSaveOverride = viewModel::saveOverride,
+                onCancelLesson = viewModel::cancelLesson,
+                onResetLesson = viewModel::resetLesson
             )
         }
 

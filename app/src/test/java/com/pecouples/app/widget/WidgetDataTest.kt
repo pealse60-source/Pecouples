@@ -1,6 +1,7 @@
 package com.pecouples.app.widget
 
 import com.pecouples.app.data.local.entity.Bus
+import com.pecouples.app.data.local.entity.ScheduleOverride
 import com.pecouples.app.data.local.entity.Subject
 import com.pecouples.app.data.settings.AppSettings
 import com.pecouples.app.domain.BusStatus
@@ -80,6 +81,62 @@ class WidgetDataTest {
         )
 
         assertEquals(BusStatus.LeaveSoon(15), data.busStatus)
+    }
+
+    @Test
+    fun `widget applies date override`() {
+        val subjects = listOf(subject(id = 1, start = "09:00-09:45", end = "09:50-10:35"))
+        val overrides = listOf(
+            ScheduleOverride(
+                id = 10,
+                dateString = "2026-12-08",
+                pairNumber = 1,
+                subjectName = "История",
+                room = "9",
+                lesson1Time = "09:00-09:45",
+                lesson2Time = "09:50-10:35",
+                isCanceled = false
+            )
+        )
+
+        val data = buildWidgetData(
+            subjects = subjects,
+            overrides = overrides,
+            buses = emptyList(),
+            settings = settings,
+            now = now
+        )
+
+        assertEquals(listOf("История"), data.lessons.map { it.name })
+        assertEquals(listOf("9"), data.lessons.map { it.room })
+    }
+
+    @Test
+    fun `widget hides canceled lesson`() {
+        val subjects = listOf(subject(id = 1, start = "09:00-09:45", end = "09:50-10:35"))
+        val overrides = listOf(
+            ScheduleOverride(
+                id = 10,
+                dateString = "2026-12-08",
+                pairNumber = 1,
+                subjectName = "История",
+                room = "9",
+                lesson1Time = "09:00-09:45",
+                lesson2Time = "09:50-10:35",
+                isCanceled = true
+            )
+        )
+
+        val data = buildWidgetData(
+            subjects = subjects,
+            overrides = overrides,
+            buses = emptyList(),
+            settings = settings,
+            now = now
+        )
+
+        assertTrue(data.lessons.isEmpty())
+        assertEquals(0, data.totalLessons)
     }
 
     private fun subject(

@@ -6,10 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pecouples.app.PecouplesApp
+import com.pecouples.app.data.local.dao.ScheduleOverrideDao
 import com.pecouples.app.data.local.dao.SubjectDao
 import com.pecouples.app.data.local.entity.Subject
 import com.pecouples.app.data.settings.SettingsRepository
 import com.pecouples.app.domain.ScheduleLogic
+import com.pecouples.app.domain.ScheduleOverrides
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +32,7 @@ data class MainUiState(
 
 class MainViewModel(
     private val subjectDao: SubjectDao,
+    private val overrideDao: ScheduleOverrideDao,
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
@@ -46,13 +49,15 @@ class MainViewModel(
 
     val uiState: StateFlow<MainUiState> = combine(
         subjectDao.observeAll(),
+        overrideDao.observeAll(),
         settingsRepository.settings,
         timeTicker
-    ) { subjects, settings, now ->
+    ) { subjects, overrides, settings, now ->
         val date = now.toLocalDate()
         val semesterStart = settings.semesterStart
         val evenWeek = ScheduleLogic.isEvenWeek(semesterStart, date)
-        val todaySubjects = ScheduleLogic.subjectsForDate(subjects, date, evenWeek)
+        val todaySubjects =
+            ScheduleOverrides.effectiveSubjects(subjects, overrides, date, evenWeek)
         val currentSubject = todaySubjects.firstOrNull {
             ScheduleLogic.isOngoing(it, now.toLocalTime())
         }
@@ -81,6 +86,7 @@ class MainViewModel(
                     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PecouplesApp
                 MainViewModel(
                     subjectDao = application.database.subjectDao(),
+                    overrideDao = application.database.scheduleOverrideDao(),
                     settingsRepository = application.settingsRepository
                 )
             }

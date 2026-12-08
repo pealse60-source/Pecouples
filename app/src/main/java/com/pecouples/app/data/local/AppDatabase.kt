@@ -7,13 +7,15 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.pecouples.app.data.local.dao.BusDao
+import com.pecouples.app.data.local.dao.ScheduleOverrideDao
 import com.pecouples.app.data.local.dao.SubjectDao
 import com.pecouples.app.data.local.entity.Bus
+import com.pecouples.app.data.local.entity.ScheduleOverride
 import com.pecouples.app.data.local.entity.Subject
 
 @Database(
-    entities = [Subject::class, Bus::class],
-    version = 3,
+    entities = [Subject::class, Bus::class, ScheduleOverride::class],
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,6 +23,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun subjectDao(): SubjectDao
 
     abstract fun busDao(): BusDao
+
+    abstract fun scheduleOverrideDao(): ScheduleOverrideDao
 
     companion object {
         private const val DATABASE_NAME = "pecouples.db"
@@ -92,6 +96,35 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Adds date-specific schedule changes. The unique index guarantees
+         * that a date and pair have at most one override, so saving an edit
+         * replaces the previous one instead of duplicating it.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `schedule_overrides` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `dateString` TEXT NOT NULL,
+                        `pairNumber` INTEGER NOT NULL,
+                        `subjectName` TEXT NOT NULL,
+                        `room` TEXT NOT NULL,
+                        `lesson1Time` TEXT NOT NULL,
+                        `lesson2Time` TEXT NOT NULL,
+                        `isCanceled` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS " +
+                        "`index_schedule_overrides_dateString_pairNumber` " +
+                        "ON `schedule_overrides` (`dateString`, `pairNumber`)"
+                )
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -106,7 +139,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }

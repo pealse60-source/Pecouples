@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +46,7 @@ private val DateFormatter =
 @Composable
 fun MainScreen(
     state: MainUiState,
+    onOpenOverrides: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -67,6 +69,7 @@ fun MainScreen(
             item(key = "header") {
                 Header(
                     state = state,
+                    onOverridesClick = onOpenOverrides,
                     onSettingsClick = onOpenSettings
                 )
             }
@@ -90,6 +93,7 @@ fun MainScreen(
 @Composable
 private fun Header(
     state: MainUiState,
+    onOverridesClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -100,6 +104,18 @@ private fun Header(
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f)
             )
+            IconButton(
+                onClick = onOverridesClick,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Замены",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(Modifier.width(2.dp))
             IconButton(
                 onClick = onSettingsClick,
                 modifier = Modifier.size(36.dp)
@@ -355,6 +371,7 @@ private fun MainScreenPreview() {
                 ),
                 currentSubjectId = 2
             ),
+            onOpenOverrides = {},
             onOpenSettings = {}
         )
     }

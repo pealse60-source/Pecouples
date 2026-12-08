@@ -2,11 +2,13 @@ package com.pecouples.app.widget
 
 import com.pecouples.app.PecouplesApp
 import com.pecouples.app.data.local.entity.Bus
+import com.pecouples.app.data.local.entity.ScheduleOverride
 import com.pecouples.app.data.local.entity.Subject
 import com.pecouples.app.data.settings.AppSettings
 import com.pecouples.app.domain.BusScheduleLogic
 import com.pecouples.app.domain.BusStatus
 import com.pecouples.app.domain.ScheduleLogic
+import com.pecouples.app.domain.ScheduleOverrides
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -38,11 +40,13 @@ internal fun buildWidgetData(
     subjects: List<Subject>,
     buses: List<Bus>,
     settings: AppSettings,
-    now: LocalDateTime
+    now: LocalDateTime,
+    overrides: List<ScheduleOverride> = emptyList()
 ): WidgetData {
     val date = now.toLocalDate()
     val evenWeek = ScheduleLogic.isEvenWeek(settings.semesterStart, date)
-    val todaySubjects = ScheduleLogic.subjectsForDate(subjects, date, evenWeek)
+    val todaySubjects =
+        ScheduleOverrides.effectiveSubjects(subjects, overrides, date, evenWeek)
     val currentIndex = todaySubjects.indexOfFirst {
         ScheduleLogic.isOngoing(it, now.toLocalTime())
     }
@@ -65,14 +69,19 @@ internal fun buildWidgetData(
     )
 }
 
-/** Emits a fresh widget snapshot whenever the schedule, buses or settings change. */
+/**
+ * Emits a fresh widget snapshot whenever the schedule, date overrides, buses
+ * or settings change.
+ */
 internal fun widgetDataFlow(app: PecouplesApp): Flow<WidgetData> = combine(
     app.database.subjectDao().observeAll(),
+    app.database.scheduleOverrideDao().observeAll(),
     app.database.busDao().observeAll(),
     app.settingsRepository.settings
-) { subjects, buses, settings ->
+) { subjects, overrides, buses, settings ->
     buildWidgetData(
         subjects = subjects,
+        overrides = overrides,
         buses = buses,
         settings = settings,
         now = LocalDateTime.now()
@@ -82,6 +91,7 @@ internal fun widgetDataFlow(app: PecouplesApp): Flow<WidgetData> = combine(
 /** One-shot load used before the widget composition starts observing flows. */
 internal suspend fun loadWidgetData(app: PecouplesApp): WidgetData = buildWidgetData(
     subjects = app.database.subjectDao().getAll(),
+    overrides = app.database.scheduleOverrideDao().getAll(),
     buses = app.database.busDao().getAll(),
     settings = app.settingsRepository.settings.first(),
     now = LocalDateTime.now()
