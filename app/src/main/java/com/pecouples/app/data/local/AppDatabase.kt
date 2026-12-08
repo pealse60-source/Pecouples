@@ -1,0 +1,41 @@
+package com.pecouples.app.data.local
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.pecouples.app.data.local.dao.BusDao
+import com.pecouples.app.data.local.dao.SubjectDao
+import com.pecouples.app.data.local.entity.Bus
+import com.pecouples.app.data.local.entity.Subject
+
+@Database(
+    entities = [Subject::class, Bus::class],
+    version = 1,
+    exportSchema = false
+)
+abstract class AppDatabase : RoomDatabase() {
+
+    abstract fun subjectDao(): SubjectDao
+
+    abstract fun busDao(): BusDao
+
+    companion object {
+        private const val DATABASE_NAME = "pecouples.db"
+
+        @Volatile
+        private var instance: AppDatabase? = null
+
+        fun getInstance(context: Context): AppDatabase =
+            instance ?: synchronized(this) {
+                instance ?: buildDatabase(context).also { instance = it }
+            }
+
+        private fun buildDatabase(context: Context): AppDatabase =
+            Room.databaseBuilder(
+                context.applicationContext,
+                AppDatabase::class.java,
+                DATABASE_NAME
+            ).build()
+    }
+}
