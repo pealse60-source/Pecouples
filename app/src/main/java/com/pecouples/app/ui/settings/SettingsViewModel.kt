@@ -9,6 +9,8 @@ import com.pecouples.app.PecouplesApp
 import com.pecouples.app.data.local.dao.BusDao
 import com.pecouples.app.data.local.entity.Bus
 import com.pecouples.app.data.settings.SettingsRepository
+import com.pecouples.app.widget.WidgetUpdateScheduler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,6 +28,7 @@ data class SettingsUiState(
 )
 
 class SettingsViewModel(
+    private val application: PecouplesApp,
     private val settingsRepository: SettingsRepository,
     private val busDao: BusDao
 ) : ViewModel() {
@@ -49,6 +52,7 @@ class SettingsViewModel(
     fun setSemesterStart(date: LocalDate) {
         viewModelScope.launch {
             settingsRepository.setSemesterStart(date)
+            refreshWidgets()
         }
     }
 
@@ -56,6 +60,7 @@ class SettingsViewModel(
         if (minutes < 0) return
         viewModelScope.launch {
             settingsRepository.setWalkingTimeMinutes(minutes)
+            refreshWidgets()
         }
     }
 
@@ -64,6 +69,7 @@ class SettingsViewModel(
             val departureTime = LocalTime.of(hour, minute).format(BusTimeFormatter)
             if (busDao.getByTime(departureTime) == null) {
                 busDao.insert(Bus(departureTime = departureTime))
+                refreshWidgets()
             }
         }
     }
@@ -71,6 +77,17 @@ class SettingsViewModel(
     fun deleteBus(bus: Bus) {
         viewModelScope.launch {
             busDao.delete(bus)
+            refreshWidgets()
+        }
+    }
+
+    private suspend fun refreshWidgets() {
+        try {
+            WidgetUpdateScheduler.updateNow(application)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (_: Exception) {
+            // Widget refresh is best-effort and must not break settings.
         }
     }
 
@@ -83,6 +100,7 @@ class SettingsViewModel(
                 val application =
                     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PecouplesApp
                 SettingsViewModel(
+                    application = application,
                     settingsRepository = application.settingsRepository,
                     busDao = application.database.busDao()
                 )
