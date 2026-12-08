@@ -24,10 +24,10 @@ class WidgetDataTest {
     @Test
     fun `visible lessons start with the current one`() {
         val subjects = listOf(
-            subject(id = 1, start = "09:00", end = "10:30"),
-            subject(id = 2, start = "10:45", end = "12:15"),
-            subject(id = 3, start = "13:00", end = "14:30"),
-            subject(id = 4, start = "14:45", end = "16:15")
+            subject(id = 1, pair = 1, start = "09:00", end = "10:30"),
+            subject(id = 2, pair = 2, start = "10:45", end = "12:15"),
+            subject(id = 3, pair = 3, start = "13:00", end = "14:30"),
+            subject(id = 4, pair = 4, start = "14:45", end = "16:15")
         )
 
         val data = buildWidgetData(subjects, buses = emptyList(), settings = settings, now = now)
@@ -86,6 +86,7 @@ class WidgetDataTest {
         id: Long,
         start: String,
         end: String,
+        pair: Int = 1,
         day: Int = 2,
         even: Boolean = false,
         odd: Boolean = true
@@ -93,10 +94,10 @@ class WidgetDataTest {
         id = id,
         name = "Subject $id",
         dayOfWeek = day,
-        startTime = start,
-        endTime = end,
+        pairNumber = pair,
+        lesson1Time = start,
+        lesson2Time = end,
         room = "10$id",
-        teacher = "Teacher",
         isEvenWeek = even,
         isOddWeek = odd
     )

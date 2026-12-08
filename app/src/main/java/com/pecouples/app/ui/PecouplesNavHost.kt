@@ -47,7 +47,8 @@ fun PecouplesNavHost() {
                 onSemesterStartChange = viewModel::setSemesterStart,
                 onWalkingTimeChange = viewModel::setWalkingTimeMinutes,
                 onAddBus = viewModel::addBus,
-                onDeleteBus = viewModel::deleteBus
+                onDeleteBus = viewModel::deleteBus,
+                onLoadDefaultSchedule = viewModel::loadDefaultSchedule
             )
         }
     }

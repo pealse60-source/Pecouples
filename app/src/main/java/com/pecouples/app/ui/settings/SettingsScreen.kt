@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -85,6 +86,7 @@ fun SettingsScreen(
     onWalkingTimeChange: (Int) -> Unit,
     onAddBus: (Int, Int) -> Unit,
     onDeleteBus: (Bus) -> Unit,
+    onLoadDefaultSchedule: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
@@ -123,6 +125,13 @@ fun SettingsScreen(
                         date = state.semesterStart,
                         onClick = { showDatePicker = true }
                     )
+                }
+
+                item(key = "schedule_label") {
+                    SectionLabel("РАСПИСАНИЕ")
+                }
+                item(key = "default_schedule") {
+                    DefaultScheduleCard(onClick = onLoadDefaultSchedule)
                 }
 
                 item(key = "road_label") {
@@ -241,6 +250,52 @@ private fun SemesterStartCard(date: LocalDate, onClick: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = formatSemesterDate(date),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun DefaultScheduleCard(onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconCircle {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Загрузить расписание по умолчанию",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Текущее расписание будет заменено",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -603,7 +658,8 @@ private fun SettingsScreenPreview() {
             onSemesterStartChange = {},
             onWalkingTimeChange = {},
             onAddBus = { _, _ -> },
-            onDeleteBus = {}
+            onDeleteBus = {},
+            onLoadDefaultSchedule = {}
         )
     }
 }

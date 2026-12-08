@@ -47,7 +47,12 @@ object ScheduleLogic {
         subjects.asSequence()
             .filter { it.dayOfWeek == date.dayOfWeek.value }
             .filter { isActiveInWeek(it, evenWeek) }
-            .sortedBy { parseTime(it.startTime) ?: LocalTime.MAX }
+            .sortedWith(
+                compareBy(
+                    { it.pairNumber },
+                    { lessonStartTime(it) ?: LocalTime.MAX }
+                )
+            )
             .toList()
 
     /**
@@ -56,10 +61,18 @@ object ScheduleLogic {
      * ends.
      */
     fun isOngoing(subject: Subject, time: LocalTime): Boolean {
-        val start = parseTime(subject.startTime) ?: return false
-        val end = parseTime(subject.endTime) ?: return false
+        val start = lessonStartTime(subject) ?: return false
+        val end = lessonEndTime(subject) ?: return false
         return !time.isBefore(start) && time.isBefore(end)
     }
+
+    /** Extracts the start time from "HH:mm-HH:mm". */
+    fun lessonStartTime(subject: Subject): LocalTime? =
+        parseTime(subject.lesson1Time.substringBefore("-"))
+
+    /** Extracts the end time from "HH:mm-HH:mm". */
+    fun lessonEndTime(subject: Subject): LocalTime? =
+        parseTime(subject.lesson2Time.substringAfterLast("-"))
 
     fun parseTime(value: String): LocalTime? =
         runCatching { LocalTime.parse(value.trim(), TIME_FORMATTER) }.getOrNull()

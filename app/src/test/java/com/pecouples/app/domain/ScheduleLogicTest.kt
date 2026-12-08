@@ -30,11 +30,17 @@ class ScheduleLogicTest {
     }
 
     @Test
+    fun `first week is odd and second week is even`() {
+        assertFalse(ScheduleLogic.isEvenWeek(semesterStart, semesterStart))
+        assertTrue(ScheduleLogic.isEvenWeek(semesterStart, semesterStart.plusWeeks(1)))
+    }
+
+    @Test
     fun `subjects are filtered by day and parity`() {
-        val oddTuesday = subject(id = 1, day = 2, start = "09:00", even = false, odd = true)
-        val evenTuesday = subject(id = 2, day = 2, start = "10:00", even = true, odd = false)
-        val oddWednesday = subject(id = 3, day = 3, start = "09:00", even = false, odd = true)
-        val everyWeekTuesday = subject(id = 4, day = 2, start = "11:00", even = true, odd = true)
+        val oddTuesday = subject(id = 1, pair = 1, start = "09:00", even = false, odd = true)
+        val evenTuesday = subject(id = 2, pair = 2, start = "10:00", even = true, odd = false)
+        val oddWednesday = subject(id = 3, pair = 1, start = "09:00", day = 3, even = false, odd = true)
+        val everyWeekTuesday = subject(id = 4, pair = 2, start = "11:00", even = true, odd = true)
 
         val result = ScheduleLogic.subjectsForDate(
             subjects = listOf(oddTuesday, evenTuesday, oddWednesday, everyWeekTuesday),
@@ -43,6 +49,21 @@ class ScheduleLogicTest {
         )
 
         assertEquals(listOf(1L, 4L), result.map { it.id })
+    }
+
+    @Test
+    fun `subjects are ordered by pair number`() {
+        val third = subject(id = 1, pair = 3, start = "12:05")
+        val first = subject(id = 2, pair = 1, start = "08:00")
+        val second = subject(id = 3, pair = 2, start = "09:45")
+
+        val result = ScheduleLogic.subjectsForDate(
+            subjects = listOf(third, first, second),
+            date = tuesday,
+            evenWeek = false
+        )
+
+        assertEquals(listOf(2L, 3L, 1L), result.map { it.id })
     }
 
     @Test
@@ -63,8 +84,29 @@ class ScheduleLogicTest {
         assertFalse(ScheduleLogic.isOngoing(subject, LocalTime.of(12, 15)))
     }
 
+    @Test
+    fun `ongoing subject parses both lesson time ranges`() {
+        val subject = Subject(
+            id = 1,
+            name = "Subject",
+            dayOfWeek = 2,
+            pairNumber = 1,
+            lesson1Time = "08:00-08:45",
+            lesson2Time = "08:50-09:35",
+            room = "101",
+            isEvenWeek = false,
+            isOddWeek = false
+        )
+
+        assertFalse(ScheduleLogic.isOngoing(subject, LocalTime.of(7, 59)))
+        assertTrue(ScheduleLogic.isOngoing(subject, LocalTime.of(8, 0)))
+        assertTrue(ScheduleLogic.isOngoing(subject, LocalTime.of(9, 34)))
+        assertFalse(ScheduleLogic.isOngoing(subject, LocalTime.of(9, 35)))
+    }
+
     private fun subject(
         id: Long,
+        pair: Int = 1,
         day: Int = 2,
         start: String = "09:00",
         end: String = "10:30",
@@ -74,10 +116,10 @@ class ScheduleLogicTest {
         id = id,
         name = "Subject $id",
         dayOfWeek = day,
-        startTime = start,
-        endTime = end,
+        pairNumber = pair,
+        lesson1Time = start,
+        lesson2Time = end,
         room = "101",
-        teacher = "Teacher",
         isEvenWeek = even,
         isOddWeek = odd
     )

@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -176,60 +175,78 @@ private fun SubjectCard(subject: Subject, isCurrent: Boolean) {
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val timeColor = if (isCurrent) {
+        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         color = containerColor
     ) {
-        Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
-            Column(modifier = Modifier.width(56.dp)) {
-                Text(
-                    text = subject.startTime,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = primaryTextColor
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PairBadge(
+                    pairNumber = subject.pairNumber,
+                    isCurrent = isCurrent
                 )
+                if (isCurrent) {
+                    Spacer(Modifier.width(8.dp))
+                    NowBadge()
+                }
+                Spacer(Modifier.weight(1f))
                 Text(
-                    text = subject.endTime,
+                    text = "ауд. ${subject.room}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = secondaryTextColor
+                    color = secondaryTextColor,
+                    maxLines = 1
                 )
             }
 
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.height(8.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = subject.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = primaryTextColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (isCurrent) {
-                        Spacer(Modifier.width(8.dp))
-                        NowBadge()
-                    }
-                }
+            Text(
+                text = subject.name,
+                style = MaterialTheme.typography.titleLarge,
+                color = primaryTextColor,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
 
-                Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    MetaText(
-                        text = "ауд. ${subject.room}",
-                        color = secondaryTextColor
-                    )
-                    Dot(color = secondaryTextColor)
-                    MetaText(
-                        text = subject.teacher,
-                        color = secondaryTextColor,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                }
-            }
+            Text(
+                text = "${subject.lesson1Time} | ${subject.lesson2Time}",
+                style = MaterialTheme.typography.bodySmall,
+                color = timeColor,
+                maxLines = 1
+            )
         }
+    }
+}
+
+@Composable
+private fun PairBadge(pairNumber: Int, isCurrent: Boolean) {
+    Surface(
+        color = if (isCurrent) {
+            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)
+        } else {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+        },
+        contentColor = if (isCurrent) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.primary
+        },
+        shape = RoundedCornerShape(50)
+    ) {
+        Text(
+            text = "$pairNumber пара",
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+        )
     }
 }
 
@@ -257,33 +274,6 @@ private fun NowBadge() {
             )
         }
     }
-}
-
-@Composable
-private fun MetaText(
-    text: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-    )
-}
-
-@Composable
-private fun Dot(color: Color) {
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 6.dp)
-            .size(3.dp)
-            .clip(CircleShape)
-            .background(color)
-    )
 }
 
 @Composable
@@ -333,10 +323,10 @@ private fun MainScreenPreview() {
                         id = 1,
                         name = "Математический анализ",
                         dayOfWeek = 2,
-                        startTime = "09:00",
-                        endTime = "10:30",
+                        pairNumber = 1,
+                        lesson1Time = "08:00-08:45",
+                        lesson2Time = "08:50-09:35",
                         room = "301",
-                        teacher = "Иванов И. И.",
                         isEvenWeek = false,
                         isOddWeek = true
                     ),
@@ -344,10 +334,10 @@ private fun MainScreenPreview() {
                         id = 2,
                         name = "Программирование",
                         dayOfWeek = 2,
-                        startTime = "10:45",
-                        endTime = "12:15",
+                        pairNumber = 2,
+                        lesson1Time = "09:45-10:30",
+                        lesson2Time = "10:35-11:20",
                         room = "412",
-                        teacher = "Петрова А. С.",
                         isEvenWeek = false,
                         isOddWeek = true
                     ),
@@ -355,10 +345,10 @@ private fun MainScreenPreview() {
                         id = 3,
                         name = "Физика",
                         dayOfWeek = 2,
-                        startTime = "13:00",
-                        endTime = "14:30",
+                        pairNumber = 3,
+                        lesson1Time = "12:05-12:50",
+                        lesson2Time = "12:55-13:40",
                         room = "205",
-                        teacher = "Сидоров П. П.",
                         isEvenWeek = false,
                         isOddWeek = true
                     )

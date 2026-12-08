@@ -7,7 +7,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pecouples.app.PecouplesApp
 import com.pecouples.app.data.local.dao.BusDao
+import com.pecouples.app.data.local.dao.SubjectDao
 import com.pecouples.app.data.local.entity.Bus
+import com.pecouples.app.data.schedule.DefaultSchedule
 import com.pecouples.app.data.settings.SettingsRepository
 import com.pecouples.app.widget.WidgetUpdateScheduler
 import kotlinx.coroutines.CancellationException
@@ -30,7 +32,8 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val application: PecouplesApp,
     private val settingsRepository: SettingsRepository,
-    private val busDao: BusDao
+    private val busDao: BusDao,
+    private val subjectDao: SubjectDao
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -81,6 +84,13 @@ class SettingsViewModel(
         }
     }
 
+    fun loadDefaultSchedule() {
+        viewModelScope.launch {
+            subjectDao.replaceAll(DefaultSchedule.subjects)
+            refreshWidgets()
+        }
+    }
+
     private suspend fun refreshWidgets() {
         try {
             WidgetUpdateScheduler.updateNow(application)
@@ -102,7 +112,8 @@ class SettingsViewModel(
                 SettingsViewModel(
                     application = application,
                     settingsRepository = application.settingsRepository,
-                    busDao = application.database.busDao()
+                    busDao = application.database.busDao(),
+                    subjectDao = application.database.subjectDao()
                 )
             }
         }

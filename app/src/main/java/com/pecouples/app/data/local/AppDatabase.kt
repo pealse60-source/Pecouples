@@ -13,7 +13,7 @@ import com.pecouples.app.data.local.entity.Subject
 
 @Database(
     entities = [Subject::class, Bus::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -38,6 +38,60 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Replaces the old lesson model (name/room/teacher plus start/end
+         * times) with the new pair model: pair number and two lesson time
+         * ranges. Old start/end values are kept as single-point ranges so no
+         * existing schedule data is lost.
+         */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS subjects_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        dayOfWeek INTEGER NOT NULL DEFAULT 1,
+                        pairNumber INTEGER NOT NULL DEFAULT 1,
+                        lesson1Time TEXT NOT NULL,
+                        lesson2Time TEXT NOT NULL,
+                        room TEXT NOT NULL,
+                        isEvenWeek INTEGER NOT NULL,
+                        isOddWeek INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO subjects_new (
+                        id,
+                        name,
+                        dayOfWeek,
+                        pairNumber,
+                        lesson1Time,
+                        lesson2Time,
+                        room,
+                        isEvenWeek,
+                        isOddWeek
+                    )
+                    SELECT
+                        id,
+                        name,
+                        dayOfWeek,
+                        1,
+                        startTime,
+                        endTime,
+                        room,
+                        isEvenWeek,
+                        isOddWeek
+                    FROM subjects
+                    """.trimIndent()
+                )
+                db.execSQL("DROP TABLE subjects")
+                db.execSQL("ALTER TABLE subjects_new RENAME TO subjects")
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -52,7 +106,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

@@ -88,14 +88,14 @@ private fun WidgetContent(data: WidgetData) {
             isEvenWeek = data.isEvenWeek
         )
 
-        Spacer(GlanceModifier.height(6.dp))
+        Spacer(GlanceModifier.height(4.dp))
 
         ScheduleCard(
             lessons = data.lessons,
             currentSubjectId = data.currentSubjectId
         )
 
-        Spacer(GlanceModifier.height(6.dp))
+        Spacer(GlanceModifier.height(4.dp))
 
         BusCard(status = data.busStatus)
     }
@@ -149,7 +149,7 @@ private fun widgetRootModifier(): GlanceModifier = GlanceModifier
     .fillMaxSize()
     .background(ColorProvider(Background))
     .cornerRadius(26.dp)
-    .padding(14.dp)
+    .padding(10.dp)
     .clickable(actionStartActivity(MainActivity::class.java))
 
 @Composable
@@ -188,7 +188,7 @@ private fun ScheduleCard(
             .fillMaxWidth()
             .background(ColorProvider(Surface))
             .cornerRadius(18.dp)
-            .padding(horizontal = 6.dp, vertical = 6.dp)
+            .padding(horizontal = 5.dp, vertical = 3.dp)
     ) {
         if (lessons.isEmpty()) {
             Text(
@@ -200,7 +200,7 @@ private fun ScheduleCard(
                 ),
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .padding(vertical = 10.dp)
+                    .padding(vertical = 8.dp)
             )
             return@Column
         }
@@ -220,45 +220,56 @@ private fun ScheduleCard(
 @Composable
 private fun LessonRow(lesson: Subject, isCurrent: Boolean) {
     val background = if (isCurrent) AccentBlue else Color.Transparent
-    val timeColor = if (isCurrent) TextPrimary else AccentBlue
-    val nameColor = TextPrimary
-    val roomColor = if (isCurrent) TextOnAccentMuted else TextSecondary
+    val accentColor = if (isCurrent) TextPrimary else AccentBlue
+    val primaryColor = TextPrimary
+    val secondaryColor = if (isCurrent) TextOnAccentMuted else TextSecondary
 
-    Row(
+    Column(
         modifier = GlanceModifier
             .fillMaxWidth()
             .background(ColorProvider(background))
             .cornerRadius(10.dp)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 7.dp, vertical = 1.dp)
     ) {
+        Row(
+            modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "${lesson.pairNumber} пара",
+                style = TextStyle(
+                    color = ColorProvider(accentColor),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                maxLines = 1
+            )
+            Spacer(GlanceModifier.width(6.dp))
+            Text(
+                text = lesson.name,
+                style = TextStyle(
+                    color = ColorProvider(primaryColor),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                maxLines = 1,
+                modifier = GlanceModifier.defaultWeight()
+            )
+            Spacer(GlanceModifier.width(6.dp))
+            Text(
+                text = lesson.room,
+                style = TextStyle(
+                    color = ColorProvider(secondaryColor),
+                    fontSize = 9.sp
+                ),
+                maxLines = 1
+            )
+        }
         Text(
-            text = lesson.startTime,
+            text = "${lesson.lesson1Time} | ${lesson.lesson2Time}",
             style = TextStyle(
-                color = ColorProvider(timeColor),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            ),
-            maxLines = 1,
-            modifier = GlanceModifier.width(40.dp)
-        )
-        Spacer(GlanceModifier.width(8.dp))
-        Text(
-            text = lesson.name,
-            style = TextStyle(
-                color = ColorProvider(nameColor),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            ),
-            maxLines = 1,
-            modifier = GlanceModifier.defaultWeight()
-        )
-        Spacer(GlanceModifier.width(6.dp))
-        Text(
-            text = lesson.room,
-            style = TextStyle(
-                color = ColorProvider(roomColor),
-                fontSize = 10.sp
+                color = ColorProvider(secondaryColor),
+                fontSize = 9.sp
             ),
             maxLines = 1
         )
@@ -280,7 +291,7 @@ private fun BusCard(status: BusStatus) {
             .fillMaxWidth()
             .background(ColorProvider(SurfaceElevated))
             .cornerRadius(16.dp)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Spacer(
