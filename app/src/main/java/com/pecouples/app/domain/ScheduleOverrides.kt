@@ -52,9 +52,10 @@ object ScheduleOverrides {
         subjects: List<Subject>,
         overrides: List<ScheduleOverride>,
         date: LocalDate,
-        evenWeek: Boolean
+        evenWeek: Boolean,
+        subgroup: Int = 0
     ): List<Subject> {
-        val base = ScheduleLogic.subjectsForDate(subjects, date, evenWeek)
+        val base = ScheduleLogic.subjectsForDate(subjects, date, evenWeek, subgroup)
         val dayOverrides = forDate(overrides, date)
         if (dayOverrides.isEmpty()) return base
 
@@ -100,9 +101,10 @@ object ScheduleOverrides {
         subjects: List<Subject>,
         overrides: List<ScheduleOverride>,
         date: LocalDate,
-        evenWeek: Boolean
+        evenWeek: Boolean,
+        subgroup: Int = 0
     ): List<DayLesson> {
-        val base = ScheduleLogic.subjectsForDate(subjects, date, evenWeek)
+        val base = ScheduleLogic.subjectsForDate(subjects, date, evenWeek, subgroup)
         val overridesByPair = forDate(overrides, date).associateBy { it.pairNumber }
         val basePairs = base.mapTo(HashSet()) { it.pairNumber }
         val result = ArrayList<DayLesson>(base.size + overridesByPair.size)

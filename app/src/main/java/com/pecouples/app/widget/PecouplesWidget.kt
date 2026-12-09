@@ -192,7 +192,7 @@ private fun ScheduleCard(
     ) {
         if (lessons.isEmpty()) {
             Text(
-                text = "Сегодня пар нет",
+                text = "Отдыхаем! Пар нет 🎉",
                 style = TextStyle(
                     color = ColorProvider(TextSecondary),
                     fontSize = 12.sp,

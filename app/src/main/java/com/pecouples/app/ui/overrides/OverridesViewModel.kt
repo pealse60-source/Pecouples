@@ -51,7 +51,13 @@ class OverridesViewModel(
             date = date,
             weekNumber = ScheduleLogic.weekNumber(settings.semesterStart, date),
             isEvenWeek = evenWeek,
-            lessons = ScheduleOverrides.dayLessons(subjects, overrides, date, evenWeek),
+            lessons = ScheduleOverrides.dayLessons(
+                subjects = subjects,
+                overrides = overrides,
+                date = date,
+                evenWeek = evenWeek,
+                subgroup = settings.subgroup
+            ),
             isLoading = false
         )
     }.stateIn(

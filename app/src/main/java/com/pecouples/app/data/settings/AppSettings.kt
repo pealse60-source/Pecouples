@@ -4,8 +4,12 @@ import java.time.LocalDate
 
 /**
  * Global app settings persisted with DataStore.
+ *
+ * [subgroup] is the student's group (1 or 2) and is used to filter lessons
+ * that are taught only to one group.
  */
 data class AppSettings(
     val semesterStart: LocalDate,
-    val walkingTimeMinutes: Int
+    val walkingTimeMinutes: Int,
+    val subgroup: Int = SettingsRepository.DEFAULT_SUBGROUP
 )

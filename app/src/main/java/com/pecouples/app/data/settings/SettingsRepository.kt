@@ -50,26 +50,40 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    suspend fun setSubgroup(subgroup: Int) {
+        val safeSubgroup = subgroup.coerceIn(MIN_SUBGROUP, MAX_SUBGROUP)
+        dataStore.edit { preferences ->
+            preferences[KEY_SUBGROUP] = safeSubgroup
+        }
+    }
+
     private fun Preferences.toAppSettings(): AppSettings {
         val semesterStart = this[KEY_SEMESTER_START]
             ?.let { epochDay -> runCatching { LocalDate.ofEpochDay(epochDay) }.getOrNull() }
             ?: DEFAULT_SEMESTER_START
         val walkingTimeMinutes = (this[KEY_WALKING_TIME_MINUTES] ?: DEFAULT_WALKING_TIME_MINUTES)
             .coerceIn(0, MAX_WALKING_TIME_MINUTES)
+        val subgroup = (this[KEY_SUBGROUP] ?: DEFAULT_SUBGROUP)
+            .coerceIn(MIN_SUBGROUP, MAX_SUBGROUP)
 
         return AppSettings(
             semesterStart = semesterStart,
-            walkingTimeMinutes = walkingTimeMinutes
+            walkingTimeMinutes = walkingTimeMinutes,
+            subgroup = subgroup
         )
     }
 
     companion object {
         private val KEY_SEMESTER_START = longPreferencesKey("semester_start_epoch_day")
         private val KEY_WALKING_TIME_MINUTES = intPreferencesKey("walking_time_minutes")
+        private val KEY_SUBGROUP = intPreferencesKey("subgroup")
 
         /** Fallback date for the current autumn semester. */
         val DEFAULT_SEMESTER_START: LocalDate = LocalDate.of(2026, 9, 1)
         const val DEFAULT_WALKING_TIME_MINUTES = 10
         const val MAX_WALKING_TIME_MINUTES = 999
+        const val DEFAULT_SUBGROUP = 1
+        const val MIN_SUBGROUP = 1
+        const val MAX_SUBGROUP = 2
     }
 }

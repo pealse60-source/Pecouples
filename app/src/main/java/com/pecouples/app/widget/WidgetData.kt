@@ -45,8 +45,13 @@ internal fun buildWidgetData(
 ): WidgetData {
     val date = now.toLocalDate()
     val evenWeek = ScheduleLogic.isEvenWeek(settings.semesterStart, date)
-    val todaySubjects =
-        ScheduleOverrides.effectiveSubjects(subjects, overrides, date, evenWeek)
+    val todaySubjects = ScheduleOverrides.effectiveSubjects(
+        subjects = subjects,
+        overrides = overrides,
+        date = date,
+        evenWeek = evenWeek,
+        subgroup = settings.subgroup
+    )
     val currentIndex = todaySubjects.indexOfFirst {
         ScheduleLogic.isOngoing(it, now.toLocalTime())
     }

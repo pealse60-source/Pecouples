@@ -40,6 +40,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -83,6 +85,7 @@ fun SettingsScreen(
     state: SettingsUiState,
     onBack: () -> Unit,
     onSemesterStartChange: (LocalDate) -> Unit,
+    onSubgroupChange: (Int) -> Unit,
     onWalkingTimeChange: (Int) -> Unit,
     onAddBus: (Int, Int) -> Unit,
     onDeleteBus: (Bus) -> Unit,
@@ -124,6 +127,12 @@ fun SettingsScreen(
                     SemesterStartCard(
                         date = state.semesterStart,
                         onClick = { showDatePicker = true }
+                    )
+                }
+                item(key = "subgroup") {
+                    SubgroupCard(
+                        subgroup = state.subgroup,
+                        onSubgroupChange = onSubgroupChange
                     )
                 }
 
@@ -259,6 +268,87 @@ private fun SemesterStartCard(date: LocalDate, onClick: () -> Unit) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SubgroupCard(subgroup: Int, onSubgroupChange: (Int) -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Моя подгруппа",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "Показывать пары только для моей группы",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                SubgroupOption(
+                    label = "1 группа",
+                    selected = subgroup == 1,
+                    onClick = { onSubgroupChange(1) },
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                SubgroupOption(
+                    label = "2 группа",
+                    selected = subgroup == 2,
+                    onClick = { onSubgroupChange(2) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubgroupOption(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        contentColor = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = MaterialTheme.colorScheme.primary,
+                    unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium
             )
         }
     }
@@ -647,6 +737,7 @@ private fun SettingsScreenPreview() {
             state = SettingsUiState(
                 semesterStart = LocalDate.of(2026, 9, 1),
                 walkingTimeMinutes = 12,
+                subgroup = 1,
                 buses = listOf(
                     Bus(id = 1, departureTime = "07:45"),
                     Bus(id = 2, departureTime = "08:15"),
@@ -656,6 +747,7 @@ private fun SettingsScreenPreview() {
             ),
             onBack = {},
             onSemesterStartChange = {},
+            onSubgroupChange = {},
             onWalkingTimeChange = {},
             onAddBus = { _, _ -> },
             onDeleteBus = {},

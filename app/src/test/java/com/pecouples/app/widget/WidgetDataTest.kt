@@ -84,6 +84,24 @@ class WidgetDataTest {
     }
 
     @Test
+    fun `widget shows only lessons of the selected subgroup`() {
+        val subjects = listOf(
+            subject(id = 1, start = "08:00-08:45", end = "08:50-09:35", subgroup = 0),
+            subject(id = 2, start = "09:00-09:45", end = "09:50-10:35", pair = 2, subgroup = 1),
+            subject(id = 3, start = "11:00-11:45", end = "11:50-12:35", pair = 3, subgroup = 2)
+        )
+
+        val data = buildWidgetData(
+            subjects = subjects,
+            buses = emptyList(),
+            settings = settings.copy(subgroup = 1),
+            now = now
+        )
+
+        assertEquals(listOf(1L, 2L), data.lessons.map { it.id })
+    }
+
+    @Test
     fun `widget applies date override`() {
         val subjects = listOf(subject(id = 1, start = "09:00-09:45", end = "09:50-10:35"))
         val overrides = listOf(
@@ -146,7 +164,8 @@ class WidgetDataTest {
         pair: Int = 1,
         day: Int = 2,
         even: Boolean = false,
-        odd: Boolean = true
+        odd: Boolean = true,
+        subgroup: Int = 0
     ) = Subject(
         id = id,
         name = "Subject $id",
@@ -156,6 +175,7 @@ class WidgetDataTest {
         lesson2Time = end,
         room = "10$id",
         isEvenWeek = even,
-        isOddWeek = odd
+        isOddWeek = odd,
+        subgroup = subgroup
     )
 }

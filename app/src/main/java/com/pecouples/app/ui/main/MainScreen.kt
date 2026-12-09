@@ -1,5 +1,9 @@
 package com.pecouples.app.ui.main
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,11 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -28,17 +31,24 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pecouples.app.data.local.entity.Subject
 import com.pecouples.app.ui.theme.PecouplesTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private val DateFormatter =
     DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag("ru"))
@@ -76,13 +86,17 @@ fun MainScreen(
 
             if (state.subjects.isEmpty()) {
                 item(key = "empty") {
-                    EmptyState()
+                    AnimatedEmptyState()
                 }
             } else {
-                items(items = state.subjects, key = { it.id }) { subject ->
-                    SubjectCard(
+                itemsIndexed(
+                    items = state.subjects,
+                    key = { _, subject -> subject.id }
+                ) { index, subject ->
+                    AnimatedSubjectCard(
                         subject = subject,
-                        isCurrent = subject.id == state.currentSubjectId
+                        isCurrent = subject.id == state.currentSubjectId,
+                        index = index
                     )
                 }
             }
@@ -293,6 +307,46 @@ private fun NowBadge() {
 }
 
 @Composable
+private fun AnimatedSubjectCard(
+    subject: Subject,
+    isCurrent: Boolean,
+    index: Int
+) {
+    var visible by remember(subject.id) { mutableStateOf(false) }
+
+    LaunchedEffect(subject.id) {
+        delay(index.coerceAtMost(8) * 55L)
+        visible = true
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(animationSpec = tween(durationMillis = 320)) +
+            slideInVertically(animationSpec = tween(durationMillis = 320)) { height ->
+                height / 5
+            }
+    ) {
+        SubjectCard(subject = subject, isCurrent = isCurrent)
+    }
+}
+
+@Composable
+private fun AnimatedEmptyState() {
+    var visible by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        visible = true
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(animationSpec = tween(durationMillis = 420))
+    ) {
+        EmptyState()
+    }
+}
+
+@Composable
 private fun EmptyState() {
     Column(
         modifier = Modifier
@@ -300,23 +354,27 @@ private fun EmptyState() {
             .padding(top = 72.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            imageVector = Icons.Default.DateRange,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-            modifier = Modifier.size(44.dp)
+        Text(
+            text = "🎉",
+            fontSize = 52.sp
         )
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Пар нет",
-            style = MaterialTheme.typography.titleLarge,
+            text = "Отдыхаем!",
+            style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "На сегодня занятий не запланировано",
-            style = MaterialTheme.typography.bodyMedium,
+            text = "Пар нет 🎉",
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Хорошего дня",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         )
     }
 }

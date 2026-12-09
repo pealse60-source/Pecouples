@@ -25,6 +25,7 @@ import java.time.format.DateTimeFormatter
 data class SettingsUiState(
     val semesterStart: LocalDate = SettingsRepository.DEFAULT_SEMESTER_START,
     val walkingTimeMinutes: Int = SettingsRepository.DEFAULT_WALKING_TIME_MINUTES,
+    val subgroup: Int = SettingsRepository.DEFAULT_SUBGROUP,
     val buses: List<Bus> = emptyList(),
     val isLoading: Boolean = true
 )
@@ -43,6 +44,7 @@ class SettingsViewModel(
         SettingsUiState(
             semesterStart = settings.semesterStart,
             walkingTimeMinutes = settings.walkingTimeMinutes,
+            subgroup = settings.subgroup,
             buses = buses,
             isLoading = false
         )
@@ -63,6 +65,16 @@ class SettingsViewModel(
         if (minutes < 0) return
         viewModelScope.launch {
             settingsRepository.setWalkingTimeMinutes(minutes)
+            refreshWidgets()
+        }
+    }
+
+    fun setSubgroup(subgroup: Int) {
+        if (subgroup !in SettingsRepository.MIN_SUBGROUP..SettingsRepository.MAX_SUBGROUP) {
+            return
+        }
+        viewModelScope.launch {
+            settingsRepository.setSubgroup(subgroup)
             refreshWidgets()
         }
     }

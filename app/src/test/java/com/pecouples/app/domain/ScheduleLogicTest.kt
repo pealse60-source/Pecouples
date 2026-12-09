@@ -67,6 +67,29 @@ class ScheduleLogicTest {
     }
 
     @Test
+    fun `subjects are filtered by subgroup`() {
+        val common = subject(id = 1, pair = 1, subgroup = 0)
+        val first = subject(id = 2, pair = 2, subgroup = 1)
+        val second = subject(id = 3, pair = 3, subgroup = 2)
+
+        val forFirst = ScheduleLogic.subjectsForDate(
+            subjects = listOf(common, first, second),
+            date = tuesday,
+            evenWeek = false,
+            subgroup = 1
+        )
+        assertEquals(listOf(1L, 2L), forFirst.map { it.id })
+
+        val forSecond = ScheduleLogic.subjectsForDate(
+            subjects = listOf(common, first, second),
+            date = tuesday,
+            evenWeek = false,
+            subgroup = 2
+        )
+        assertEquals(listOf(1L, 3L), forSecond.map { it.id })
+    }
+
+    @Test
     fun `subject without week flags is shown every week`() {
         val unmarked = subject(id = 1, even = false, odd = false)
 
@@ -111,7 +134,8 @@ class ScheduleLogicTest {
         start: String = "09:00",
         end: String = "10:30",
         even: Boolean = false,
-        odd: Boolean = false
+        odd: Boolean = false,
+        subgroup: Int = 0
     ) = Subject(
         id = id,
         name = "Subject $id",
@@ -121,6 +145,7 @@ class ScheduleLogicTest {
         lesson2Time = end,
         room = "101",
         isEvenWeek = even,
-        isOddWeek = odd
+        isOddWeek = odd,
+        subgroup = subgroup
     )
 }

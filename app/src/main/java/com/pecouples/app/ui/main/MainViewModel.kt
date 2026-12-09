@@ -56,8 +56,13 @@ class MainViewModel(
         val date = now.toLocalDate()
         val semesterStart = settings.semesterStart
         val evenWeek = ScheduleLogic.isEvenWeek(semesterStart, date)
-        val todaySubjects =
-            ScheduleOverrides.effectiveSubjects(subjects, overrides, date, evenWeek)
+        val todaySubjects = ScheduleOverrides.effectiveSubjects(
+            subjects = subjects,
+            overrides = overrides,
+            date = date,
+            evenWeek = evenWeek,
+            subgroup = settings.subgroup
+        )
         val currentSubject = todaySubjects.firstOrNull {
             ScheduleLogic.isOngoing(it, now.toLocalTime())
         }

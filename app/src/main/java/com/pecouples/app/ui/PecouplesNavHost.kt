@@ -66,6 +66,7 @@ fun PecouplesNavHost() {
                 state = uiState,
                 onBack = { navController.popBackStack() },
                 onSemesterStartChange = viewModel::setSemesterStart,
+                onSubgroupChange = viewModel::setSubgroup,
                 onWalkingTimeChange = viewModel::setWalkingTimeMinutes,
                 onAddBus = viewModel::addBus,
                 onDeleteBus = viewModel::deleteBus,

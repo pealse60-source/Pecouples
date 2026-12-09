@@ -39,14 +39,23 @@ object ScheduleLogic {
         else -> true
     }
 
+    /**
+     * A lesson is shown when it is common (subgroup 0) or when it belongs to
+     * the selected subgroup.
+     */
+    fun isActiveForSubgroup(subject: Subject, subgroup: Int): Boolean =
+        subject.subgroup == 0 || subject.subgroup == subgroup
+
     fun subjectsForDate(
         subjects: List<Subject>,
         date: LocalDate,
-        evenWeek: Boolean
+        evenWeek: Boolean,
+        subgroup: Int = 0
     ): List<Subject> =
         subjects.asSequence()
             .filter { it.dayOfWeek == date.dayOfWeek.value }
             .filter { isActiveInWeek(it, evenWeek) }
+            .filter { isActiveForSubgroup(it, subgroup) }
             .sortedWith(
                 compareBy(
                     { it.pairNumber },

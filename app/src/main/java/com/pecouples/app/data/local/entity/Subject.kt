@@ -13,6 +13,8 @@ import androidx.room.PrimaryKey
  * e.g. "08:00-08:45" and "08:50-09:35".
  * [isEvenWeek] and [isOddWeek] mark whether the subject occurs in the
  * corresponding academic week. Both flags set means "every week".
+ * [subgroup] is 0 for lessons taught to everyone, 1 for the first group and
+ * 2 for the second group.
  */
 @Entity(tableName = "subjects")
 data class Subject(
@@ -27,5 +29,7 @@ data class Subject(
     val lesson2Time: String,
     val room: String,
     val isEvenWeek: Boolean,
-    val isOddWeek: Boolean
+    val isOddWeek: Boolean,
+    @ColumnInfo(defaultValue = "0")
+    val subgroup: Int = 0
 )
