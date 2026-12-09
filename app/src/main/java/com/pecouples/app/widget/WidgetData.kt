@@ -26,7 +26,8 @@ internal data class WidgetData(
     val totalLessons: Int,
     val weekNumber: Int,
     val isEvenWeek: Boolean,
-    val busStatus: BusStatus
+    val busStatus: BusStatus,
+    val highlightColor: String
 )
 
 /**
@@ -70,7 +71,8 @@ internal fun buildWidgetData(
             buses = buses,
             walkingTimeMinutes = settings.walkingTimeMinutes,
             now = now.toLocalTime()
-        )
+        ),
+        highlightColor = settings.highlightColor
     )
 }
 

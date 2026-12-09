@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pecouples.app.domain.DayLesson
 import com.pecouples.app.ui.theme.PecouplesTheme
 import java.time.Instant
@@ -257,7 +258,7 @@ private fun LessonCard(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PairBadge(pairNumber = lesson.pairNumber, dimmed = dimmed)
                 when {
@@ -303,10 +304,8 @@ private fun LessonCard(
 
             Text(
                 text = "${lesson.lesson1Time} | ${lesson.lesson2Time}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary.copy(
-                    alpha = if (dimmed) 0.45f else 1f
-                ),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                color = if (dimmed) Color(0xFF6E6E73) else Color(0xFFE5E5EA),
                 maxLines = 1
             )
 

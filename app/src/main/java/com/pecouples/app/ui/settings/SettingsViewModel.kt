@@ -26,6 +26,7 @@ data class SettingsUiState(
     val semesterStart: LocalDate = SettingsRepository.DEFAULT_SEMESTER_START,
     val walkingTimeMinutes: Int = SettingsRepository.DEFAULT_WALKING_TIME_MINUTES,
     val subgroup: Int = SettingsRepository.DEFAULT_SUBGROUP,
+    val highlightColor: String = SettingsRepository.DEFAULT_HIGHLIGHT_COLOR,
     val buses: List<Bus> = emptyList(),
     val isLoading: Boolean = true
 )
@@ -45,6 +46,7 @@ class SettingsViewModel(
             semesterStart = settings.semesterStart,
             walkingTimeMinutes = settings.walkingTimeMinutes,
             subgroup = settings.subgroup,
+            highlightColor = settings.highlightColor,
             buses = buses,
             isLoading = false
         )
@@ -75,6 +77,14 @@ class SettingsViewModel(
         }
         viewModelScope.launch {
             settingsRepository.setSubgroup(subgroup)
+            refreshWidgets()
+        }
+    }
+
+    fun setHighlightColor(hex: String) {
+        if (SettingsRepository.normalizeHighlightColor(hex) == null) return
+        viewModelScope.launch {
+            settingsRepository.setHighlightColor(hex)
             refreshWidgets()
         }
     }

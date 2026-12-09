@@ -39,11 +39,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pecouples.app.data.local.entity.Subject
+import com.pecouples.app.ui.theme.HighlightColors
 import com.pecouples.app.ui.theme.PecouplesTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -60,6 +63,8 @@ fun MainScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val highlightColor = HighlightColors.parse(state.highlightColor)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
@@ -96,6 +101,7 @@ fun MainScreen(
                     AnimatedSubjectCard(
                         subject = subject,
                         isCurrent = subject.id == state.currentSubjectId,
+                        highlightColor = highlightColor,
                         index = index
                     )
                 }
@@ -189,26 +195,30 @@ private fun WeekBadge(weekNumber: Int, isEvenWeek: Boolean) {
 }
 
 @Composable
-private fun SubjectCard(subject: Subject, isCurrent: Boolean) {
+private fun SubjectCard(
+    subject: Subject,
+    isCurrent: Boolean,
+    highlightColor: Color
+) {
     val containerColor = if (isCurrent) {
-        MaterialTheme.colorScheme.primary
+        highlightColor
     } else {
         MaterialTheme.colorScheme.surface
     }
     val primaryTextColor = if (isCurrent) {
-        MaterialTheme.colorScheme.onPrimary
+        HighlightColors.contentColorFor(highlightColor)
     } else {
         MaterialTheme.colorScheme.onSurface
     }
     val secondaryTextColor = if (isCurrent) {
-        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
+        HighlightColors.mutedContentColorFor(highlightColor)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
     val timeColor = if (isCurrent) {
-        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+        primaryTextColor.copy(alpha = 0.9f)
     } else {
-        MaterialTheme.colorScheme.primary
+        Color(0xFFE5E5EA)
     }
 
     Surface(
@@ -216,26 +226,30 @@ private fun SubjectCard(subject: Subject, isCurrent: Boolean) {
         shape = RoundedCornerShape(20.dp),
         color = containerColor
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PairBadge(
                     pairNumber = subject.pairNumber,
-                    isCurrent = isCurrent
+                    isCurrent = isCurrent,
+                    highlightColor = highlightColor
                 )
                 if (isCurrent) {
                     Spacer(Modifier.width(8.dp))
-                    NowBadge()
+                    NowBadge(contentColor = primaryTextColor)
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = "ауд. ${subject.room}",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
                     color = secondaryTextColor,
                     maxLines = 1
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
 
             Text(
                 text = subject.name,
@@ -245,11 +259,14 @@ private fun SubjectCard(subject: Subject, isCurrent: Boolean) {
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
 
             Text(
                 text = "${subject.lesson1Time} | ${subject.lesson2Time}",
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                ),
                 color = timeColor,
                 maxLines = 1
             )
@@ -258,18 +275,19 @@ private fun SubjectCard(subject: Subject, isCurrent: Boolean) {
 }
 
 @Composable
-private fun PairBadge(pairNumber: Int, isCurrent: Boolean) {
+private fun PairBadge(
+    pairNumber: Int,
+    isCurrent: Boolean,
+    highlightColor: Color
+) {
+    val contentColor = if (isCurrent) {
+        HighlightColors.contentColorFor(highlightColor)
+    } else {
+        highlightColor
+    }
     Surface(
-        color = if (isCurrent) {
-            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)
-        } else {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-        },
-        contentColor = if (isCurrent) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.primary
-        },
+        color = contentColor.copy(alpha = 0.16f),
+        contentColor = contentColor,
         shape = RoundedCornerShape(50)
     ) {
         Text(
@@ -281,10 +299,10 @@ private fun PairBadge(pairNumber: Int, isCurrent: Boolean) {
 }
 
 @Composable
-private fun NowBadge() {
+private fun NowBadge(contentColor: Color) {
     Surface(
-        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f),
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        color = contentColor.copy(alpha = 0.18f),
+        contentColor = contentColor,
         shape = RoundedCornerShape(50)
     ) {
         Row(
@@ -295,7 +313,7 @@ private fun NowBadge() {
                 modifier = Modifier
                     .size(5.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onPrimary)
+                    .background(contentColor)
             )
             Spacer(Modifier.width(5.dp))
             Text(
@@ -310,6 +328,7 @@ private fun NowBadge() {
 private fun AnimatedSubjectCard(
     subject: Subject,
     isCurrent: Boolean,
+    highlightColor: Color,
     index: Int
 ) {
     var visible by remember(subject.id) { mutableStateOf(false) }
@@ -326,7 +345,11 @@ private fun AnimatedSubjectCard(
                 height / 5
             }
     ) {
-        SubjectCard(subject = subject, isCurrent = isCurrent)
+        SubjectCard(
+            subject = subject,
+            isCurrent = isCurrent,
+            highlightColor = highlightColor
+        )
     }
 }
 

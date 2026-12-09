@@ -35,6 +35,7 @@ import com.pecouples.app.MainActivity
 import com.pecouples.app.PecouplesApp
 import com.pecouples.app.data.local.entity.Subject
 import com.pecouples.app.domain.BusStatus
+import com.pecouples.app.ui.theme.HighlightColors
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CancellationException
 
@@ -45,7 +46,6 @@ private val AccentBlue = Color(0xFF0A84FF)
 private val AccentYellow = Color(0xFFFFD60A)
 private val TextPrimary = Color(0xFFFFFFFF)
 private val TextSecondary = Color(0xFF8E8E93)
-private val TextOnAccentMuted = Color(0xCCFFFFFF)
 
 private val BusTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
@@ -92,7 +92,8 @@ private fun WidgetContent(data: WidgetData) {
 
         ScheduleCard(
             lessons = data.lessons,
-            currentSubjectId = data.currentSubjectId
+            currentSubjectId = data.currentSubjectId,
+            highlightColorHex = data.highlightColor
         )
 
         Spacer(GlanceModifier.height(4.dp))
@@ -181,14 +182,15 @@ private fun WidgetHeader(weekNumber: Int, isEvenWeek: Boolean) {
 @Composable
 private fun ScheduleCard(
     lessons: List<Subject>,
-    currentSubjectId: Long?
+    currentSubjectId: Long?,
+    highlightColorHex: String
 ) {
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
             .background(ColorProvider(Surface))
             .cornerRadius(18.dp)
-            .padding(horizontal = 5.dp, vertical = 3.dp)
+            .padding(horizontal = 7.dp, vertical = 5.dp)
     ) {
         if (lessons.isEmpty()) {
             Text(
@@ -208,7 +210,8 @@ private fun ScheduleCard(
         lessons.forEachIndexed { index, lesson ->
             LessonRow(
                 lesson = lesson,
-                isCurrent = lesson.id == currentSubjectId
+                isCurrent = lesson.id == currentSubjectId,
+                highlightColorHex = highlightColorHex
             )
             if (index != lessons.lastIndex) {
                 Spacer(GlanceModifier.height(2.dp))
@@ -218,18 +221,29 @@ private fun ScheduleCard(
 }
 
 @Composable
-private fun LessonRow(lesson: Subject, isCurrent: Boolean) {
-    val background = if (isCurrent) AccentBlue else Color.Transparent
-    val accentColor = if (isCurrent) TextPrimary else AccentBlue
-    val primaryColor = TextPrimary
-    val secondaryColor = if (isCurrent) TextOnAccentMuted else TextSecondary
+private fun LessonRow(
+    lesson: Subject,
+    isCurrent: Boolean,
+    highlightColorHex: String
+) {
+    val highlight = HighlightColors.parse(highlightColorHex)
+    val onHighlight = HighlightColors.contentColorFor(highlight)
+    val background = if (isCurrent) highlight else Color.Transparent
+    val pairColor = if (isCurrent) onHighlight else highlight
+    val primaryColor = if (isCurrent) onHighlight else TextPrimary
+    val secondaryColor = if (isCurrent) {
+        onHighlight.copy(alpha = 0.75f)
+    } else {
+        TextSecondary
+    }
+    val timeColor = if (isCurrent) onHighlight.copy(alpha = 0.9f) else Color(0xFFE5E5EA)
 
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
             .background(ColorProvider(background))
             .cornerRadius(10.dp)
-            .padding(horizontal = 7.dp, vertical = 1.dp)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
@@ -238,8 +252,8 @@ private fun LessonRow(lesson: Subject, isCurrent: Boolean) {
             Text(
                 text = "${lesson.pairNumber} пара",
                 style = TextStyle(
-                    color = ColorProvider(accentColor),
-                    fontSize = 9.sp,
+                    color = ColorProvider(pairColor),
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 ),
                 maxLines = 1
@@ -249,7 +263,7 @@ private fun LessonRow(lesson: Subject, isCurrent: Boolean) {
                 text = lesson.name,
                 style = TextStyle(
                     color = ColorProvider(primaryColor),
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 ),
                 maxLines = 1,
@@ -260,7 +274,8 @@ private fun LessonRow(lesson: Subject, isCurrent: Boolean) {
                 text = lesson.room,
                 style = TextStyle(
                     color = ColorProvider(secondaryColor),
-                    fontSize = 9.sp
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium
                 ),
                 maxLines = 1
             )
@@ -268,8 +283,8 @@ private fun LessonRow(lesson: Subject, isCurrent: Boolean) {
         Text(
             text = "${lesson.lesson1Time} | ${lesson.lesson2Time}",
             style = TextStyle(
-                color = ColorProvider(secondaryColor),
-                fontSize = 9.sp
+                color = ColorProvider(timeColor),
+                fontSize = 10.sp
             ),
             maxLines = 1
         )
@@ -291,7 +306,7 @@ private fun BusCard(status: BusStatus) {
             .fillMaxWidth()
             .background(ColorProvider(SurfaceElevated))
             .cornerRadius(16.dp)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Spacer(
@@ -305,7 +320,7 @@ private fun BusCard(status: BusStatus) {
             text = text,
             style = TextStyle(
                 color = ColorProvider(accent),
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 fontWeight = if (isUrgent) FontWeight.Bold else FontWeight.Medium
             ),
             maxLines = 1,

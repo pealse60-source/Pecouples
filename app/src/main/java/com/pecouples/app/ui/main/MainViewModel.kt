@@ -27,7 +27,8 @@ data class MainUiState(
     val isEvenWeek: Boolean = false,
     val semesterStart: LocalDate = SettingsRepository.DEFAULT_SEMESTER_START,
     val subjects: List<Subject> = emptyList(),
-    val currentSubjectId: Long? = null
+    val currentSubjectId: Long? = null,
+    val highlightColor: String = SettingsRepository.DEFAULT_HIGHLIGHT_COLOR
 )
 
 class MainViewModel(
@@ -73,7 +74,8 @@ class MainViewModel(
             isEvenWeek = evenWeek,
             semesterStart = semesterStart,
             subjects = todaySubjects,
-            currentSubjectId = currentSubject?.id
+            currentSubjectId = currentSubject?.id,
+            highlightColor = settings.highlightColor
         )
     }.stateIn(
         scope = viewModelScope,

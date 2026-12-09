@@ -1,6 +1,7 @@
 package com.pecouples.app.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Refresh
@@ -60,6 +62,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -67,6 +71,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.pecouples.app.data.local.entity.Bus
 import com.pecouples.app.domain.ScheduleLogic
+import com.pecouples.app.ui.theme.HighlightColors
 import com.pecouples.app.ui.theme.PecouplesTheme
 import java.time.Instant
 import java.time.LocalDate
@@ -86,6 +91,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onSemesterStartChange: (LocalDate) -> Unit,
     onSubgroupChange: (Int) -> Unit,
+    onHighlightColorChange: (String) -> Unit,
     onWalkingTimeChange: (Int) -> Unit,
     onAddBus: (Int, Int) -> Unit,
     onDeleteBus: (Bus) -> Unit,
@@ -133,6 +139,16 @@ fun SettingsScreen(
                     SubgroupCard(
                         subgroup = state.subgroup,
                         onSubgroupChange = onSubgroupChange
+                    )
+                }
+
+                item(key = "appearance_label") {
+                    SectionLabel("ОФОРМЛЕНИЕ")
+                }
+                item(key = "highlight") {
+                    HighlightColorCard(
+                        selectedHex = state.highlightColor,
+                        onSelect = onHighlightColorChange
                     )
                 }
 
@@ -350,6 +366,67 @@ private fun SubgroupOption(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+    }
+}
+
+@Composable
+private fun HighlightColorCard(
+    selectedHex: String,
+    onSelect: (String) -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Цвет подсветки",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "Цвет текущей пары на экране и в виджете",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                HighlightColors.options.forEach { option ->
+                    val color = HighlightColors.parse(option.hex)
+                    val selected = option.hex.equals(selectedHex, ignoreCase = true)
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .then(
+                                if (selected) {
+                                    Modifier.border(3.dp, Color.White, CircleShape)
+                                } else {
+                                    Modifier
+                                }
+                            )
+                            .clickable { onSelect(option.hex) }
+                            .semantics { contentDescription = option.label },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (selected) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                tint = HighlightColors.contentColorFor(color),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -738,6 +815,7 @@ private fun SettingsScreenPreview() {
                 semesterStart = LocalDate.of(2026, 9, 1),
                 walkingTimeMinutes = 12,
                 subgroup = 1,
+                highlightColor = "#4CAF50",
                 buses = listOf(
                     Bus(id = 1, departureTime = "07:45"),
                     Bus(id = 2, departureTime = "08:15"),
@@ -748,6 +826,7 @@ private fun SettingsScreenPreview() {
             onBack = {},
             onSemesterStartChange = {},
             onSubgroupChange = {},
+            onHighlightColorChange = {},
             onWalkingTimeChange = {},
             onAddBus = { _, _ -> },
             onDeleteBus = {},

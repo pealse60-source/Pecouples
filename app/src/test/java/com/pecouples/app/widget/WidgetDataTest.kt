@@ -39,6 +39,7 @@ class WidgetDataTest {
         assertEquals(15, data.weekNumber)
         assertFalse(data.isEvenWeek)
         assertEquals(BusStatus.NoBuses, data.busStatus)
+        assertEquals("#4CAF50", data.highlightColor)
     }
 
     @Test

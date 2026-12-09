@@ -108,6 +108,18 @@ class ScheduleLogicTest {
     }
 
     @Test
+    fun `ongoing subject covers the break between both lessons`() {
+        val subject = subject(
+            id = 1,
+            start = "08:35-09:20",
+            end = "09:25-10:10"
+        )
+
+        assertTrue(ScheduleLogic.isOngoing(subject, LocalTime.of(9, 22)))
+        assertFalse(ScheduleLogic.isOngoing(subject, LocalTime.of(10, 10)))
+    }
+
+    @Test
     fun `ongoing subject parses both lesson time ranges`() {
         val subject = Subject(
             id = 1,
